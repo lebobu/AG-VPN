@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Xray VPN</string>
+    <string name="status_disconnected">Отключено</string>
+    <string name="status_connecting">Подключение…</string>
+    <string name="status_connected">Подключено</string>
+    <string name="status_disconnecting">Отключение…</string>
+    <string name="status_error">Ошибка</string>
+    <string name="tap_to_connect">Нажмите для подключения</string>
+    <string name="tap_to_disconnect">Нажмите для отключения</string>
+    <string name="servers_title">Серверы</string>
+    <string name="add_link">Добавить</string>
+    <string name="empty_servers">Нет добавленных ссылок.\nНажмите «Добавить», чтобы вставить vless://</string>
+    <string name="dialog_add_title">Добавить ссылку VLESS</string>
+    <string name="dialog_add_hint">vless://…</string>
+    <string name="paste_clipboard">Вставить из буфера</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="delete_title">Удалить сервер?</string>
+    <string name="delete_confirm">Удалить</string>
+</resources>

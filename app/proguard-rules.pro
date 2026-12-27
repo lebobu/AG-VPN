@@ -1,0 +1,6 @@
+-keep class go.** { *; }
+-keep class libv2ray.** { *; }
+-keep class hev.htproxy.** { *; }
+-keepattributes *Annotation*
+-dontwarn go.**
+-dontwarn libv2ray.**
