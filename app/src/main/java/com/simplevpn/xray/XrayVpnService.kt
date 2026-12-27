@@ -46,6 +46,7 @@ class XrayVpnService : VpnService() {
     private var tunnelStarted = false
 
     private var statsJob: Job? = null
+    private var geoIpJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -158,7 +159,8 @@ class XrayVpnService : VpnService() {
                         state = ConnectionState.CONNECTED,
                         activeProfileId = profile.id,
                         activeProfileName = profile.displayName,
-                        connectedSinceMs = now
+                        connectedSinceMs = now,
+                        exitIpLoading = true
                     )
                 }
 
@@ -168,6 +170,7 @@ class XrayVpnService : VpnService() {
                 )
 
                 startStatsPolling()
+                startGeoIpLookup(profile, socksPort, socksUser, socksPass)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start VPN", e)
                 stopEngineInternal()
@@ -208,6 +211,8 @@ class XrayVpnService : VpnService() {
     private fun stopEngineInternal() {
         statsJob?.cancel()
         statsJob = null
+        geoIpJob?.cancel()
+        geoIpJob = null
 
         if (tunnelStarted) {
             try {
@@ -323,6 +328,57 @@ class XrayVpnService : VpnService() {
                     // Ignore transient JNI stats read failures
                 }
                 delay(1000L)
+            }
+        }
+    }
+
+    private fun startGeoIpLookup(
+        profile: VlessProfile,
+        socksPort: Int,
+        socksUser: String,
+        socksPass: String
+    ) {
+        geoIpJob?.cancel()
+        geoIpJob = serviceScope.launch {
+            var info: GeoIpInfo? = null
+            for (attempt in 0..1) {
+                if (!isActive) return@launch
+                if (attempt > 0) delay(1500L)
+                info = ExitGeoIpLookup.lookupThroughSocks(
+                    socksHost = XrayConfigBuilder.LOOPBACK,
+                    socksPort = socksPort,
+                    socksUser = socksUser,
+                    socksPass = socksPass,
+                    serverAddress = profile.address
+                )
+                if (info != null && !info.countryCode.isNullOrBlank()) break
+            }
+
+            if (!isActive) return@launch
+            VpnStateHolder.update {
+                if (it.state == ConnectionState.CONNECTED && it.activeProfileId == profile.id) {
+                    it.copy(
+                        exitIp = info?.ip,
+                        exitCountryCode = info?.countryCode,
+                        exitCountryName = info?.countryName,
+                        exitIpLoading = false
+                    )
+                } else {
+                    it
+                }
+            }
+
+            if (info != null) {
+                val flag = info.flagEmoji
+                val label = if (flag.isNotEmpty()) "$flag ${info.ip}" else info.ip
+                if (VpnStateHolder.uiState.value.state == ConnectionState.CONNECTED &&
+                    VpnStateHolder.uiState.value.activeProfileId == profile.id
+                ) {
+                    updateNotification(
+                        title = "VPN подключён",
+                        text = "${profile.displayName} • $label"
+                    )
+                }
             }
         }
     }

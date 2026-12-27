@@ -19,7 +19,11 @@ data class VpnUiState(
     val errorMessage: String? = null,
     val connectedSinceMs: Long = 0L,
     val txBytes: Long = 0L,
-    val rxBytes: Long = 0L
+    val rxBytes: Long = 0L,
+    val exitIp: String? = null,
+    val exitCountryCode: String? = null,
+    val exitCountryName: String? = null,
+    val exitIpLoading: Boolean = false
 )
 
 object VpnStateHolder {

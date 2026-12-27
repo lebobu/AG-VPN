@@ -346,9 +346,28 @@ class MainActivity : AppCompatActivity() {
         if (uiState.state == ConnectionState.CONNECTED) {
             binding.statsLayout.visibility = View.VISIBLE
             binding.tvTraffic.text = "↑ ${formatBytes(uiState.txBytes)}  •  ↓ ${formatBytes(uiState.rxBytes)}"
+            val ip = uiState.exitIp
+            when {
+                !ip.isNullOrBlank() -> {
+                    val flag = ExitGeoIpLookup.countryCodeToFlag(uiState.exitCountryCode)
+                    val label = if (flag.isNotEmpty()) "• $flag $ip" else "• $ip"
+                    binding.tvExitIp.text = label
+                    binding.tvExitIp.visibility = View.VISIBLE
+                }
+
+                uiState.exitIpLoading -> {
+                    binding.tvExitIp.text = "• …"
+                    binding.tvExitIp.visibility = View.VISIBLE
+                }
+
+                else -> {
+                    binding.tvExitIp.visibility = View.GONE
+                }
+            }
             startTimer(uiState.connectedSinceMs)
         } else {
             stopTimer()
+            binding.tvExitIp.visibility = View.GONE
             binding.statsLayout.visibility = View.INVISIBLE
         }
 

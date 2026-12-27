@@ -131,4 +131,47 @@ class VlessParserAndConfigTest {
         assertEquals(32, decoded.size)
         assertEquals(43, key.length)
     }
+
+    @Test
+    fun convertsCountryCodeToFlagEmoji() {
+        assertEquals("🇮🇹", ExitGeoIpLookup.countryCodeToFlag("IT"))
+        assertEquals("🇳🇱", ExitGeoIpLookup.countryCodeToFlag("nl"))
+        assertEquals("🇩🇪", ExitGeoIpLookup.countryCodeToFlag(" De "))
+        assertEquals("", ExitGeoIpLookup.countryCodeToFlag(null))
+        assertEquals("", ExitGeoIpLookup.countryCodeToFlag("USA"))
+        assertEquals("", ExitGeoIpLookup.countryCodeToFlag("12"))
+    }
+
+    @Test
+    fun parsesGeoIpResponsesAndChunkedHttpBody() {
+        val ipApi = ExitGeoIpLookup.parseIpApi(
+            """{"status":"success","country":"Italy","countryCode":"IT","query":"93.184.216.34"}"""
+        )
+        assertEquals("93.184.216.34", ipApi?.ip)
+        assertEquals("IT", ipApi?.countryCode)
+        assertEquals("🇮🇹", ipApi?.flagEmoji)
+
+        val ipWho = ExitGeoIpLookup.parseIpWhoIs(
+            """{"success":true,"ip":"1.1.1.1","country_code":"AU","country":"Australia"}"""
+        )
+        assertEquals("1.1.1.1", ipWho?.ip)
+        assertEquals("AU", ipWho?.countryCode)
+
+        val ipSb = ExitGeoIpLookup.parseIpSb(
+            """{"ip":"8.8.8.8","country_code":"US","country":"United States"}"""
+        )
+        assertEquals("8.8.8.8", ipSb?.ip)
+        assertEquals("US", ipSb?.countryCode)
+
+        val chunkedPayload = """{"status":"success","query":"93.184.216.34","countryCode":"IT"}"""
+        val chunkedHttp = buildString {
+            append("HTTP/1.1 200 OK\r\n")
+            append("Content-Type: application/json\r\n")
+            append("Transfer-Encoding: chunked\r\n\r\n")
+            append(chunkedPayload.toByteArray(Charsets.UTF_8).size.toString(16)).append("\r\n")
+            append(chunkedPayload).append("\r\n")
+            append("0\r\n\r\n")
+        }
+        assertEquals(chunkedPayload, ExitGeoIpLookup.extractHttpBody(chunkedHttp.toByteArray(Charsets.UTF_8)))
+    }
 }
