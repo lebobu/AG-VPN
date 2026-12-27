@@ -119,4 +119,16 @@ class VlessParserAndConfigTest {
             VlessParser.parse("vless://uuid@example.com:443?security=xtls") is VlessParser.ParseResult.Error
         )
     }
+
+    @Test
+    fun encodesXudpKeyTo32BytesRawUrlBase64() {
+        val key = XrayCoreHelper.encodeXudpKey("sample-android-id")
+        assertFalse(key.contains('='))
+        assertFalse(key.contains('+'))
+        assertFalse(key.contains('/'))
+        assertFalse(key.contains('\n'))
+        val decoded = java.util.Base64.getUrlDecoder().decode(key)
+        assertEquals(32, decoded.size)
+        assertEquals(43, key.length)
+    }
 }

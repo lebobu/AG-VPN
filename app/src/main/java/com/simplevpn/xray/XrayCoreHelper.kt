@@ -6,6 +6,7 @@ import go.Seq
 import libv2ray.Libv2ray
 import java.net.ServerSocket
 import java.security.MessageDigest
+import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
 
 object XrayCoreHelper {
@@ -66,7 +67,11 @@ object XrayCoreHelper {
     private fun buildXudpKey(context: Context): String {
         val raw = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
             ?: context.packageName
+        return encodeXudpKey(raw)
+    }
+
+    internal fun encodeXudpKey(raw: String): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }.take(32)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
     }
 }
