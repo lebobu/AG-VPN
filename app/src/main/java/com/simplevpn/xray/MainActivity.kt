@@ -350,13 +350,13 @@ class MainActivity : AppCompatActivity() {
             when {
                 !ip.isNullOrBlank() -> {
                     val flag = ExitGeoIpLookup.countryCodeToFlag(uiState.exitCountryCode)
-                    val label = if (flag.isNotEmpty()) "• $flag $ip" else "• $ip"
+                    val label = if (flag.isNotEmpty()) "$flag $ip" else ip
                     binding.tvExitIp.text = label
                     binding.tvExitIp.visibility = View.VISIBLE
                 }
 
                 uiState.exitIpLoading -> {
-                    binding.tvExitIp.text = "• …"
+                    binding.tvExitIp.text = "Определение IP…"
                     binding.tvExitIp.visibility = View.VISIBLE
                 }
 
