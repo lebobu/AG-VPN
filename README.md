@@ -1,4 +1,4 @@
-# Xray VPN для Android
+# Sicuro VPN для Android
 
 Простое Android-приложение VPN на базе **Xray-core** (`libv2ray.aar` v26.12.22) и **hev-socks5-tunnel** (`2.21.0`).
 

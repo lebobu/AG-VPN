@@ -133,7 +133,7 @@
             android:clickable="true"
             android:contentDescription="@string/tap_to_connect"
             android:focusable="true"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
+            android:foreground="@drawable/bg_power_ripple">
 
             <ImageView
                 android:id="@+id/ivPowerIcon"
@@ -142,7 +142,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_power"
-                app:tint="@color/accent_blue" />
+                app:tint="@color/state_disconnected" />
 
             <ProgressBar
                 android:id="@+id/progressConnecting"

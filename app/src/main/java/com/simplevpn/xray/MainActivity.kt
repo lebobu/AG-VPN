@@ -4,12 +4,14 @@ import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -63,7 +65,10 @@ class MainActivity : AppCompatActivity() {
     ) { /* Notification is optional for VPN operation */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -302,7 +307,7 @@ class MainActivity : AppCompatActivity() {
                 ConnectionState.CONNECTED -> R.color.state_connected
                 ConnectionState.CONNECTING, ConnectionState.DISCONNECTING -> R.color.state_connecting
                 ConnectionState.ERROR -> R.color.state_error
-                ConnectionState.DISCONNECTED -> R.color.accent_blue
+                ConnectionState.DISCONNECTED -> R.color.state_disconnected
             }
         )
         val glowColor = ContextCompat.getColor(

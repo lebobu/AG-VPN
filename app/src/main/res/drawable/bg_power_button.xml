@@ -4,5 +4,5 @@
     <solid android:color="@color/bg_surface_elevated" />
     <stroke
         android:width="3dp"
-        android:color="@color/accent_blue" />
+        android:color="@color/state_disconnected" />
 </shape>

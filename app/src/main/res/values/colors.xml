@@ -15,8 +15,9 @@
     <color name="state_connected_glow">#3310B981</color>
     <color name="state_connecting">#F59E0B</color>
     <color name="state_connecting_glow">#33F59E0B</color>
+    <color name="state_disconnected">#EF4444</color>
+    <color name="state_disconnected_glow">#33EF4444</color>
     <color name="state_error">#EF4444</color>
-    <color name="state_disconnected_glow">#263B82F6</color>
 
-    <color name="ic_launcher_bg">#0F172A</color>
+    <color name="ic_launcher_bg">#FFFFFF</color>
 </resources>
